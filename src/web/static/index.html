@@ -1,0 +1,180 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Random Chunk Player</title>
+  <link rel="stylesheet" href="/static/styles.css" />
+</head>
+<body>
+  <div id="app" class="app-layout">
+    <!-- Main Video Stage -->
+    <main id="playerContainer" class="player-container">
+      <div id="videoDeck" class="video-deck">
+        <video class="video-slot active" playsinline preload="auto"></video>
+        <video class="video-slot" playsinline preload="auto"></video>
+        <video class="video-slot" playsinline preload="auto"></video>
+      </div>
+
+      <!-- Empty / Status Overlay -->
+      <div id="stageOverlay" class="stage-overlay">
+        <div class="overlay-card">
+          <div id="overlayIcon" class="overlay-icon">▶</div>
+          <h2 id="overlayTitle">Random Chunk Player</h2>
+          <p id="overlaySubtitle">Adicione vídeos ou uma pasta no painel lateral para começar.</p>
+          <button id="btnOverlayAction" class="btn btn-primary hidden" style="margin-top: 14px;">▶ Entrar Ao Vivo</button>
+        </div>
+      </div>
+
+      <!-- Top HUD -->
+      <header class="hud-top">
+        <div class="hud-title-group">
+          <button id="btnLiveBadge" class="live-badge hidden" title="Sincronizar com a transmissão ao vivo">● AO VIVO</button>
+          <span id="hudChunkBadge" class="badge">Bloco 0 / 0</span>
+          <span id="hudFilename" class="hud-filename">Nenhum vídeo carregado</span>
+        </div>
+        <div class="hud-top-actions">
+          <button id="btnRotate" class="icon-btn" title="Rotacionar vídeo (0°/90°/180°/270°)">↻ <span id="rotateLabel">0°</span></button>
+          <button id="btnToggleSidebar" class="icon-btn" title="Mostrar/Ocultar painel lateral (B)">☰</button>
+        </div>
+      </header>
+
+      <!-- Bottom HUD -->
+      <footer class="hud-bottom">
+        <div class="progress-row">
+          <div id="chunkProgressTrack" class="progress-track" title="Clique ou arraste para buscar no bloco">
+            <div id="chunkProgressFill" class="progress-fill"></div>
+            <div id="chunkProgressThumb" class="progress-thumb"></div>
+          </div>
+          <div id="seekTooltip" class="seek-tooltip hidden">00:00</div>
+        </div>
+
+        <div class="time-row">
+          <span id="chunkTimeLabel" class="time-label">00:00 / 00:00</span>
+          <span id="videoTimeLabel" class="time-label muted">Vídeo: 00:00 / 00:00</span>
+        </div>
+
+        <div class="controls-row">
+          <div class="controls-left">
+            <button id="btnPrevChunk" class="ctrl-btn" title="Bloco anterior (P)">⏮</button>
+            <button id="btnBack10" class="ctrl-btn" title="Voltar 10s (←)">↺ 10s</button>
+            <button id="btnPlayPause" class="ctrl-btn primary" title="Play / Pause (Espaço)">▶</button>
+            <button id="btnFwd10" class="ctrl-btn" title="Avançar 10s (→)">10s ↻</button>
+            <button id="btnNextChunk" class="ctrl-btn" title="Próximo bloco (N)">⏭</button>
+          </div>
+
+          <div class="controls-right">
+            <div class="volume-group">
+              <button id="btnMute" class="ctrl-btn" title="Mudo (M)">🔊</button>
+              <input id="volumeSlider" type="range" min="0" max="1" step="0.02" value="1" title="Volume (↑ / ↓)" />
+            </div>
+            <select id="speedSelect" class="speed-select" title="Velocidade de reprodução">
+              <option value="0.5">0.5x</option>
+              <option value="0.75">0.75x</option>
+              <option value="1" selected>1x</option>
+              <option value="1.25">1.25x</option>
+              <option value="1.5">1.5x</option>
+              <option value="2">2x</option>
+            </select>
+            <button id="btnFullscreen" class="ctrl-btn" title="Tela cheia (F)">⛶</button>
+          </div>
+        </div>
+      </footer>
+    </main>
+
+    <!-- Collapsible Sidebar -->
+    <aside id="sidebar" class="sidebar">
+      <div class="sidebar-section">
+        <div class="section-header">
+          <h1>Random Chunk Player</h1>
+        </div>
+
+        <div class="import-grid">
+          <button id="btnAddFiles" class="btn btn-primary">+ Vídeos</button>
+          <button id="btnAddFolder" class="btn btn-primary">+ Pasta</button>
+          <button id="btnServerBrowser" class="btn btn-secondary">Servidor</button>
+          <button id="btnAddNetwork" class="btn btn-secondary">Rede</button>
+          <button id="btnClearAll" class="btn btn-danger" style="grid-column: span 2;">Limpar tudo</button>
+        </div>
+
+        <label class="checkbox-row">
+          <input id="chkRecursive" type="checkbox" checked />
+          <span>Incluir subpastas</span>
+        </label>
+      </div>
+
+      <div class="sidebar-section">
+        <div class="chunk-config-row">
+          <div class="input-group">
+            <label for="inputMinutes">Min</label>
+            <input id="inputMinutes" type="number" min="0" max="240" step="1" value="5" />
+          </div>
+          <div class="input-group">
+            <label for="inputSeconds">Seg</label>
+            <input id="inputSeconds" type="number" min="0" max="59" step="1" value="0" />
+          </div>
+          <button id="btnGenerateQueue" class="btn btn-accent">Gerar / Embaralhar</button>
+        </div>
+
+        <div class="preset-pills">
+          <button class="pill" data-min="0.5">0.5m</button>
+          <button class="pill" data-min="1">1m</button>
+          <button class="pill" data-min="2">2m</button>
+          <button class="pill" data-min="5">5m</button>
+          <button class="pill" data-min="10">10m</button>
+        </div>
+
+        <div class="queue-actions">
+          <button id="btnStartLive" class="btn btn-live btn-sm">● Canal 24/7 (Loop)</button>
+          <button id="btnReshuffleRemaining" class="btn btn-secondary btn-sm">Reembaralhar</button>
+          <button id="btnResetQueue" class="btn btn-secondary btn-sm">Reiniciar</button>
+        </div>
+      </div>
+
+      <div class="sidebar-section global-progress">
+        <div class="progress-stats">
+          <span id="globalChunksLabel">Blocos: 0 / 0</span>
+          <span id="globalRemainingLabel">Restante: 00:00</span>
+        </div>
+        <div class="global-bar">
+          <div id="globalBarFill" class="global-bar-fill"></div>
+        </div>
+      </div>
+
+      <div class="tabs-header">
+        <button class="tab-btn active" data-tab="playlist">Fila (Playlist)</button>
+        <button class="tab-btn" data-tab="videos">Vídeos (<span id="videoCountBadge">0</span>)</button>
+      </div>
+
+      <div id="tabPlaylist" class="tab-panel active">
+        <div id="playlistList" class="list-container"></div>
+      </div>
+
+      <div id="tabVideos" class="tab-panel">
+        <div id="videosList" class="list-container"></div>
+      </div>
+    </aside>
+  </div>
+
+  <!-- Server Folder Browser Modal -->
+  <div id="fsModal" class="fs-modal hidden">
+    <div class="fs-modal-card">
+      <div class="fs-modal-header">
+        <h3>Explorar Arquivos no Servidor</h3>
+        <button id="btnFsClose" class="remove-btn" title="Fechar">✕</button>
+      </div>
+      <div class="fs-path-bar">
+        <button id="btnFsUp" class="btn btn-secondary btn-sm" style="flex: 0 0 auto;">⬆ Subir</button>
+        <span id="fsCurrentPath" class="fs-current-path">/</span>
+      </div>
+      <div id="fsList" class="fs-list"></div>
+      <div class="fs-modal-footer">
+        <button id="btnFsAddFolder" class="btn btn-primary">Adicionar esta pasta</button>
+        <button id="btnFsAddSelected" class="btn btn-accent">Adicionar selecionados (<span id="fsSelectedCount">0</span>)</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="/static/app.js"></script>
+</body>
+</html>

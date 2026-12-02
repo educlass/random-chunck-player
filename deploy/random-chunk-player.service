@@ -1,0 +1,17 @@
+[Unit]
+Description=Random Chunk Player (24/7 Local Network Streaming)
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=edu
+WorkingDirectory=/home/edu/Desenvolvimento/projetos/random-chunk-player
+ExecStart=/home/edu/Desenvolvimento/projetos/random-chunk-player/.venv/bin/python main.py --host 0.0.0.0 --port 8080 --no-browser --cache-dir /var/cache/random-chunk-player
+# Para iniciar automaticamente com uma pasta fixa no boot, adicione:
+# --media-dir /mnt/videos --chunk-minutes 5 --live --loop
+Restart=always
+RestartSec=3
+
+[Install]
+WantedBy=multi-user.target

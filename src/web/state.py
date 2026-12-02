@@ -151,19 +151,36 @@ class SessionState:
     ) -> dict[str, Any]:
         with self._lock:
             mins = chunk_minutes if chunk_minutes is not None else self.config.chunk_minutes
+            reuse_existing = (
+                bool(self.queue.chunks)
+                and abs(self.config.chunk_minutes - mins) < 1e-6
+                and seed is None
+            )
             self.config = PlayerConfig(
                 chunk_minutes=mins,
                 loop_forever=loop_forever,
                 live_mode=True,
             )
-            self.queue = build_playback_queue(
-                list(self.videos.values()),
-                self.config,
-                seed=seed,
-            )
-            self.live_started_at = time.time()
-            self.live_cycle = 1
+            if reuse_existing:
+                elapsed_before_current = sum(
+                    c.duration for c in self.queue.chunks[: self.queue.current_index]
+                )
+                self.live_started_at = time.time() - elapsed_before_current
+            else:
+                self.queue = build_playback_queue(
+                    list(self.videos.values()),
+                    self.config,
+                    seed=seed,
+                )
+                self.live_started_at = time.time()
+            self.live_cycle = max(1, self.live_cycle)
             self._prewarm_lookahead()
+            logger.info(
+                "start_live: chunks=%d reuse=%s cycle=%d",
+                len(self.queue.chunks),
+                reuse_existing,
+                self.live_cycle,
+            )
             return self.to_dict()
 
     def stop_live(self) -> dict[str, Any]:

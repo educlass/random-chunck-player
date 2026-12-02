@@ -148,12 +148,16 @@ def test_live_tv_mode_loop_and_fs_list(tmp_path):
         # Forbidden outside media_root
         assert client.get("/api/fs/list", params={"path": "/etc"}).status_code == 403
 
-        # Add & start 24/7 live mode
+        # Generate queue first, then start 24/7 live mode -> must reuse same chunk order
         client.post("/api/videos/add", json={"paths": [v1, v2], "recursive": False})
+        r_gen = client.post("/api/queue/generate", json={"chunk_minutes": 0.05})
+        gen_ids = [c["id"] for c in r_gen.json()["queue"]["chunks"]]
+
         r_live = client.post("/api/live/start", json={"chunk_minutes": 0.05, "loop_forever": True})
         assert r_live.status_code == 200
         assert r_live.json()["live"]["active"] is True
         assert r_live.json()["live"]["cycle"] == 1
+        assert [c["id"] for c in r_live.json()["state"]["queue"]["chunks"]] == gen_ids
 
         # Simulate time advancing past total_duration -> rolls over to cycle 2
         total_dur = state.queue.total_duration

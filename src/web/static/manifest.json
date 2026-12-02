@@ -1,0 +1,8 @@
+{
+  "name": "Random Chunk Player",
+  "short_name": "ChunkPlayer",
+  "start_url": "/",
+  "display": "fullscreen",
+  "background_color": "#0b0d12",
+  "theme_color": "#0b0d12"
+}

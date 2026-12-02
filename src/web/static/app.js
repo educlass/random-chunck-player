@@ -389,6 +389,7 @@
     videoCountBadge.textContent = String(videos.length);
     const isLive = Boolean(appState.live && appState.live.active);
     btnLiveBadge.classList.toggle("hidden", !isLive);
+    btnStartLive.textContent = isLive ? "■ Parar Canal 24/7" : "● Canal 24/7 (Loop)";
 
     if (chunk) {
       const vid = videoMap.get(chunk.video_id);
@@ -493,7 +494,7 @@
           await activeVideo().play();
         } catch (_) {
           if (appState.live && appState.live.active) {
-            showOverlay("Canal 24/7 Ao Vivo", "Toque no botão abaixo para entrar na transmissão.", "▶ Entrar Ao Vivo", () => syncToLive(true));
+            showOverlay("Canal 24/7 Ao Vivo", "Toque no botão abaixo para entrar na transmissão.", "▶ Entrar Ao Vivo", () => syncToLive(true, true));
           }
         }
       }
@@ -534,11 +535,49 @@
     fillPreloadDeck();
   }
 
-  async function syncToLive(autoplay = true) {
+  function unlockDeckMedia() {
+    const activeEl = activeVideo();
+    if (activeEl && activeEl.paused && activeEl.readyState >= 1) {
+      activeEl.play().catch(() => {});
+    }
+    slots.forEach((s, idx) => {
+      if (idx !== activeSlotIdx && s.el.paused && s.el.readyState >= 1) {
+        s.el.muted = true;
+        s.el.play().then(() => s.el.pause()).catch(() => {});
+      }
+    });
+  }
+
+  async function syncToLive(autoplay = true, fromUserGesture = false) {
+    if (fromUserGesture) {
+      unlockDeckMedia();
+    }
     const res = await api("/api/live?include_state=1");
     appState = res.state;
     renderUI();
     if (res.live && res.live.active) {
+      const activeSlot = slots[activeSlotIdx];
+      if (
+        activeSlot.chunkIndex === res.live.chunk_index &&
+        activeSlot.chunkId === res.live.chunk_id &&
+        activeSlot.ready
+      ) {
+        const drift = Math.abs(activeVideo().currentTime - res.live.video_position);
+        if (drift >= 2.5) {
+          activeVideo().currentTime = res.live.video_position;
+        }
+        applyAudioSettingsToActive();
+        hideOverlay();
+        if (autoplay && activeVideo().paused) {
+          try {
+            await activeVideo().play();
+          } catch (_) {
+            showOverlay("Canal 24/7 Ao Vivo", "Toque no botão abaixo para entrar na transmissão.", "▶ Entrar Ao Vivo", () => syncToLive(true, true));
+          }
+        }
+        fillPreloadDeck();
+        return;
+      }
       await activateChunk(res.live.chunk_index, autoplay, res.live.video_position);
     }
   }
@@ -741,6 +780,17 @@
       } catch (_) {}
     }
 
+    const docEl = document.documentElement;
+    const docReqFs = docEl.requestFullscreen || docEl.webkitRequestFullscreen;
+    if (docReqFs) {
+      try {
+        await docReqFs.call(docEl);
+        playerContainer.classList.add("pseudo-fullscreen");
+        sidebar.classList.add("collapsed");
+        return;
+      } catch (_) {}
+    }
+
     playerContainer.classList.add("pseudo-fullscreen");
     sidebar.classList.add("collapsed");
   }
@@ -933,6 +983,12 @@
 
   btnStartLive.addEventListener("click", async () => {
     try {
+      if (appState && appState.live && appState.live.active) {
+        appState = await api("/api/live/stop", { method: "POST" });
+        renderUI();
+        return;
+      }
+      unlockDeckMedia();
       const res = await api("/api/live/start", {
         method: "POST",
         body: JSON.stringify({ chunk_minutes: getConfiguredMinutes(), loop_forever: true }),
@@ -949,7 +1005,7 @@
     }
   });
 
-  btnLiveBadge.addEventListener("click", () => syncToLive(true));
+  btnLiveBadge.addEventListener("click", () => syncToLive(true, true));
 
   document.querySelectorAll(".pill").forEach((pill) => {
     pill.addEventListener("click", () => {

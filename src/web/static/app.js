@@ -737,11 +737,26 @@
     if (!res || !res.state) return;
     appState = res.state;
     renderUI();
+    if (res.errors && res.errors.length > 0) {
+      console.error("Video probe errors:", res.errors);
+      showOverlay(
+        "Erro ao carregar vídeo(s)",
+        res.errors[0].error || "Falha ao inspecionar arquivo com ffprobe."
+      );
+      return;
+    }
+    if (res.added === 0 && appState.videos.length === 0) {
+      showOverlay(
+        "Nenhum vídeo encontrado",
+        "Verifique se a pasta contém arquivos de vídeo suportados e se 'Incluir subpastas' está marcado."
+      );
+      return;
+    }
     if (appState.queue.total_chunks === 0 && appState.videos.length > 0) {
       switchTab("videos");
       showOverlay(
         `${appState.videos.length} vídeo(s) carregado(s)`,
-        "Defina o tamanho do bloco e clique em Gerar / Embaralhar para iniciar."
+        "Defina o tamanho do bloco e clique em Gerar / Embaralhar ou Canal 24/7 para iniciar."
       );
     }
   }
@@ -799,22 +814,30 @@
   btnFsAddFolder.addEventListener("click", async () => {
     if (!fsDirPath) return;
     fsModal.classList.add("hidden");
-    handleVideosAdded(
-      await api("/api/videos/add", {
-        method: "POST",
-        body: JSON.stringify({ paths: [fsDirPath], recursive: chkRecursive.checked }),
-      })
-    );
+    try {
+      handleVideosAdded(
+        await api("/api/videos/add", {
+          method: "POST",
+          body: JSON.stringify({ paths: [fsDirPath], recursive: chkRecursive.checked }),
+        })
+      );
+    } catch (err) {
+      showOverlay("Erro ao adicionar pasta", err.message);
+    }
   });
   btnFsAddSelected.addEventListener("click", async () => {
     if (!fsSelectedFiles.size) return;
     fsModal.classList.add("hidden");
-    handleVideosAdded(
-      await api("/api/videos/add", {
-        method: "POST",
-        body: JSON.stringify({ paths: Array.from(fsSelectedFiles), recursive: false }),
-      })
-    );
+    try {
+      handleVideosAdded(
+        await api("/api/videos/add", {
+          method: "POST",
+          body: JSON.stringify({ paths: Array.from(fsSelectedFiles), recursive: false }),
+        })
+      );
+    } catch (err) {
+      showOverlay("Erro ao adicionar vídeos", err.message);
+    }
   });
 
   btnServerBrowser.addEventListener("click", () => openFsModal());
@@ -841,6 +864,10 @@
   });
 
   btnAddNetwork.addEventListener("click", async () => {
+    if (!hasLocalDisplay()) {
+      openFsModal();
+      return;
+    }
     handleVideosAdded(
       await api("/api/dialogs/network", {
         method: "POST",
@@ -863,27 +890,35 @@
   }
 
   btnGenerateQueue.addEventListener("click", async () => {
-    appState = await api("/api/queue/generate", {
-      method: "POST",
-      body: JSON.stringify({ chunk_minutes: getConfiguredMinutes() }),
-    });
-    clearDeck();
-    switchTab("playlist");
-    renderUI();
-    await activateChunk(0, true);
+    try {
+      appState = await api("/api/queue/generate", {
+        method: "POST",
+        body: JSON.stringify({ chunk_minutes: getConfiguredMinutes() }),
+      });
+      clearDeck();
+      switchTab("playlist");
+      renderUI();
+      await activateChunk(0, true);
+    } catch (err) {
+      showOverlay("Erro ao gerar fila", err.message);
+    }
   });
 
   btnStartLive.addEventListener("click", async () => {
-    const res = await api("/api/live/start", {
-      method: "POST",
-      body: JSON.stringify({ chunk_minutes: getConfiguredMinutes(), loop_forever: true }),
-    });
-    appState = res.state;
-    clearDeck();
-    switchTab("playlist");
-    renderUI();
-    if (res.live && res.live.active) {
-      await activateChunk(res.live.chunk_index, true, res.live.video_position);
+    try {
+      const res = await api("/api/live/start", {
+        method: "POST",
+        body: JSON.stringify({ chunk_minutes: getConfiguredMinutes(), loop_forever: true }),
+      });
+      appState = res.state;
+      clearDeck();
+      switchTab("playlist");
+      renderUI();
+      if (res.live && res.live.active) {
+        await activateChunk(res.live.chunk_index, true, res.live.video_position);
+      }
+    } catch (err) {
+      showOverlay("Erro ao iniciar Canal 24/7", err.message);
     }
   });
 

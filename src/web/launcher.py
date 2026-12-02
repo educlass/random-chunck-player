@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import argparse
+import logging
 import os
 import shutil
 import socket
@@ -88,7 +89,18 @@ def main(argv: list[str] | None = None) -> None:
     parser.add_argument("--loop", action="store_true", help="Enable infinite loop")
     parser.add_argument("--cache-dir", type=str, default=None, help="Persistent proxy cache directory")
     parser.add_argument("--media-root", type=str, default=None, help="Root directory for web folder browser")
+    parser.add_argument("--log-level", type=str, default="info", help="Uvicorn log level (info, warning, debug)")
     args = parser.parse_args(argv)
+
+    logging.basicConfig(
+        level=logging.INFO,
+        format="%(asctime)s [%(levelname)s] %(name)s: %(message)s",
+        datefmt="%H:%M:%S",
+    )
+    logger = logging.getLogger("rcp.launcher")
+    for bin_name in ("ffmpeg", "ffprobe"):
+        if not shutil.which(bin_name):
+            logger.warning("%s not found in PATH! Install with: sudo apt install -y ffmpeg", bin_name)
 
     port = args.port or find_free_port()
     local_url = f"http://127.0.0.1:{port}"
@@ -117,7 +129,7 @@ def main(argv: list[str] | None = None) -> None:
         app,
         host=args.host,
         port=port,
-        log_level="warning",
+        log_level=args.log_level,
         timeout_graceful_shutdown=2,
     )
     server = uvicorn.Server(config)

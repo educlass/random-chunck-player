@@ -50,9 +50,15 @@ Opções de linha de comando:
 
 Você pode rodar o Random Chunk Player em um Ubuntu Server e assistir pelo celular, TV ou outro PC na mesma rede como um canal de streaming em loop infinito (com ~0% de CPU ociosa quando ninguém está conectado):
 
-```bash
-./run.sh --host 0.0.0.0 --port 8080 --no-browser --cache-dir /var/cache/random-chunk-player
-```
+1. Instale os pré-requisitos no servidor:
+   ```bash
+   sudo apt update && sudo apt install -y ffmpeg python3-venv
+   ```
+
+2. Inicie o servidor usando uma pasta de cache na sua `home` (sem precisar de `sudo`):
+   ```bash
+   ./run.sh --host 0.0.0.0 --port 8080 --no-browser --cache-dir ~/.cache/random-chunk-player
+   ```
 
 Depois, abra `http://<IP-DO-SERVIDOR>:8080` no navegador do celular, use o botão **Servidor** (ou `+ Pasta`/`+ Vídeos`) para escolher os arquivos, defina o tamanho do bloco e clique em **● Canal 24/7 (Loop)**.
 

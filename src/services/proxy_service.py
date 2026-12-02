@@ -5,6 +5,7 @@ from __future__ import annotations
 from concurrent.futures import Future, ThreadPoolExecutor
 from dataclasses import dataclass
 import hashlib
+import logging
 import os
 from pathlib import Path
 import shutil
@@ -13,6 +14,8 @@ import tempfile
 import threading
 
 from src.domain.models import VideoSource
+
+logger = logging.getLogger("rcp.proxy")
 
 
 def classify_playback_mode(

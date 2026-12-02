@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import logging
 import os
 import threading
 import time
@@ -11,6 +12,8 @@ from src.domain.models import PlaybackQueue, PlayerConfig, VideoSource
 from src.domain.shuffler import build_playback_queue, reshuffle_remaining, shuffle_chunks_weighted, slice_video_into_chunks
 from src.services.ffprobe_service import discover_videos, probe_videos_batch
 from src.services.proxy_service import ProxyService
+
+logger = logging.getLogger("rcp.state")
 
 
 class SessionState:
@@ -37,6 +40,9 @@ class SessionState:
             new_paths = [p for p in discovered if p not in existing_paths]
 
         probed, errors = probe_videos_batch(new_paths)
+        logger.info("add_paths: discovered=%d new=%d added=%d errors=%d", len(discovered), len(new_paths), len(probed), len(errors))
+        for err in errors:
+            logger.warning("Failed to probe %s: %s", err["path"], err["error"])
 
         with self._lock:
             for video in probed:

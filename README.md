@@ -71,7 +71,7 @@ Você pode rodar o Random Chunk Player em um Ubuntu Server e assistir pelo celul
    sudo systemctl restart random-chunk-player
    sudo systemctl status random-chunk-player
    ```
-   - Acompanhar logs ao vivo: `tail -f ~/.cache/random-chunk-player/server.log`
+   - Acompanhar logs ao vivo: `tail -f /tmp/random-chunk-player.log`
    - Limpar histórico do `journalctl` (se necessário): `sudo journalctl --vacuum-size=50M`
 
 4. **Fallback manual (caso precise rodar fora do serviço):**

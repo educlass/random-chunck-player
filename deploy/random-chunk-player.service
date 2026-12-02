@@ -6,10 +6,14 @@ Wants=network-online.target
 [Service]
 Type=simple
 User=edu
-WorkingDirectory=/home/edu/Desenvolvimento/projetos/random-chunk-player
-ExecStart=/home/edu/Desenvolvimento/projetos/random-chunk-player/.venv/bin/python main.py --host 0.0.0.0 --port 8080 --no-browser --cache-dir /var/cache/random-chunk-player
+WorkingDirectory=/home/edu/app/random-chunck-player
+ExecStartPre=/bin/sh -c 'mkdir -p /home/edu/.cache/random-chunk-player && : > /home/edu/.cache/random-chunk-player/server.log'
+ExecStart=/home/edu/app/random-chunck-player/.venv/bin/python main.py --host 0.0.0.0 --port 8090 --no-browser --cache-dir /home/edu/.cache/random-chunk-player
 # Para iniciar automaticamente com uma pasta fixa no boot, adicione:
 # --media-dir /mnt/videos --chunk-minutes 5 --live --loop
+ExecStopPost=/bin/sh -c ': > /home/edu/.cache/random-chunk-player/server.log'
+StandardOutput=append:/home/edu/.cache/random-chunk-player/server.log
+StandardError=append:/home/edu/.cache/random-chunk-player/server.log
 Restart=always
 RestartSec=3
 

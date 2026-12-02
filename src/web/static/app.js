@@ -711,12 +711,38 @@
     applyAudioSettingsToActive();
   });
 
-  function toggleFullscreen() {
-    if (!document.fullscreenElement) {
-      playerContainer.requestFullscreen().catch(() => {});
-    } else {
-      document.exitFullscreen().catch(() => {});
+  async function toggleFullscreen() {
+    const nativeFsEl = document.fullscreenElement || document.webkitFullscreenElement;
+    const isPseudo = playerContainer.classList.contains("pseudo-fullscreen");
+
+    if (nativeFsEl || isPseudo) {
+      if (nativeFsEl) {
+        if (document.exitFullscreen) {
+          await document.exitFullscreen().catch(() => {});
+        } else if (document.webkitExitFullscreen) {
+          document.webkitExitFullscreen();
+        }
+      }
+      playerContainer.classList.remove("pseudo-fullscreen");
+      if (screen.orientation && screen.orientation.unlock) {
+        try { screen.orientation.unlock(); } catch (_) {}
+      }
+      return;
     }
+
+    const reqFs = playerContainer.requestFullscreen || playerContainer.webkitRequestFullscreen;
+    if (reqFs) {
+      try {
+        await reqFs.call(playerContainer);
+        if (screen.orientation && screen.orientation.lock) {
+          screen.orientation.lock("landscape").catch(() => {});
+        }
+        return;
+      } catch (_) {}
+    }
+
+    playerContainer.classList.add("pseudo-fullscreen");
+    sidebar.classList.add("collapsed");
   }
   btnFullscreen.addEventListener("click", toggleFullscreen);
 
@@ -732,6 +758,7 @@
   });
 
   playerContainer.addEventListener("mousemove", resetHudTimer);
+  playerContainer.addEventListener("touchstart", resetHudTimer, { passive: true });
 
   function handleVideosAdded(res) {
     if (!res || !res.state) return;

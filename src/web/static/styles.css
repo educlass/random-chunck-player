@@ -762,3 +762,35 @@ html, body {
     padding: 6px 7px;
   }
 }
+
+/* Mobile Pseudo-Fullscreen & Safe Area */
+.player-container.pseudo-fullscreen {
+  position: fixed;
+  inset: 0;
+  width: 100vw;
+  height: 100dvh;
+  z-index: 100;
+  background: #000;
+}
+
+.player-container.pseudo-fullscreen .hud-top {
+  padding-top: max(14px, env(safe-area-inset-top));
+  padding-left: max(18px, env(safe-area-inset-left));
+  padding-right: max(18px, env(safe-area-inset-right));
+}
+
+.player-container.pseudo-fullscreen .hud-bottom {
+  padding-bottom: max(14px, env(safe-area-inset-bottom));
+  padding-left: max(18px, env(safe-area-inset-left));
+  padding-right: max(18px, env(safe-area-inset-right));
+}
+
+@media (max-width: 640px) {
+  #volumeSlider {
+    display: none;
+  }
+
+  .controls-left, .controls-right {
+    gap: 4px;
+  }
+}

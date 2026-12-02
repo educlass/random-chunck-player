@@ -55,21 +55,29 @@ Você pode rodar o Random Chunk Player em um Ubuntu Server e assistir pelo celul
    sudo apt update && sudo apt install -y ffmpeg python3-venv
    ```
 
-2. Inicie o servidor usando uma pasta de cache na sua `home` (sem precisar de `sudo`):
+2. Instale e ative o serviço `systemd` (caminho no servidor: `/home/edu/app/random-chunck-player`):
    ```bash
-   ./run.sh --host 0.0.0.0 --port 8080 --no-browser --cache-dir ~/.cache/random-chunk-player
-   ```
-
-Depois, abra `http://<IP-DO-SERVIDOR>:8080` no navegador do celular, use o botão **Servidor** (ou `+ Pasta`/`+ Vídeos`) para escolher os arquivos, defina o tamanho do bloco e clique em **● Canal 24/7 (Loop)**.
-
-Para subir automaticamente no boot com `systemd`:
-1. Ajuste `User`, `WorkingDirectory` e (opcionalmente) `--media-dir ... --live --loop` em `deploy/random-chunk-player.service`.
-2. Instale e ative o serviço:
-   ```bash
-   sudo mkdir -p /var/cache/random-chunk-player && sudo chown $USER:$USER /var/cache/random-chunk-player
-   sudo cp deploy/random-chunk-player.service /etc/systemd/system/
+   sudo cp /home/edu/app/random-chunck-player/deploy/random-chunk-player.service /etc/systemd/system/
    sudo systemctl daemon-reload
    sudo systemctl enable --now random-chunk-player
-   sudo ufw allow 8080/tcp
+   sudo ufw allow 8090/tcp
    ```
-3. (Opcional) Instale `avahi-daemon` para acessar via `http://<hostname>.local:8080`.
+   > *(Opcional)* Para iniciar automaticamente com uma pasta fixa no boot, descomente `--media-dir ... --chunk-minutes 5 --live --loop` no arquivo `.service`.
+
+3. **Operação do serviço (com limpeza automática do log ao iniciar/parar):**
+   ```bash
+   sudo systemctl start random-chunk-player
+   sudo systemctl stop random-chunk-player
+   sudo systemctl restart random-chunk-player
+   sudo systemctl status random-chunk-player
+   ```
+   - Acompanhar logs ao vivo: `tail -f ~/.cache/random-chunk-player/server.log`
+   - Limpar histórico do `journalctl` (se necessário): `sudo journalctl --vacuum-size=50M`
+
+4. **Fallback manual (caso precise rodar fora do serviço):**
+   ```bash
+   cd /home/edu/app/random-chunck-player
+   ./run.sh --host 0.0.0.0 --port 8090 --no-browser --cache-dir ~/.cache/random-chunk-player
+   ```
+
+5. Acesse no celular, TV ou PC pela rede em `http://<IP-DO-SERVIDOR>:8090` (ou `http://<hostname>.local:8090` com `avahi-daemon`). Use **Servidor** (ou `+ Pasta`/`+ Vídeos`) para selecionar os vídeos, defina o tamanho do bloco e clique em **● Canal 24/7 (Loop)**.

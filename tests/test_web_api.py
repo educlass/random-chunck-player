@@ -45,10 +45,13 @@ def test_api_lifecycle_and_range_streaming(tmp_path):
 
     app = create_app()
     with TestClient(app) as client:
-        # Health
+        # Health & mobile viewer routes
         r = client.get("/api/health")
         assert r.status_code == 200
         assert r.json() == {"status": "ok"}
+
+        assert client.get("/mobile").status_code == 200
+        assert client.get("/tv").status_code == 200
 
         # Add videos (should not auto-generate or shuffle queue)
         r = client.post("/api/videos/add", json={"paths": [v1, v2], "recursive": False})

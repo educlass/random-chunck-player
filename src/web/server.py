@@ -132,6 +132,11 @@ def create_app(state: SessionState | None = None) -> FastAPI:
     def index():
         return FileResponse(str(STATIC_DIR / "index.html"))
 
+    @app.get("/mobile")
+    @app.get("/tv")
+    def mobile_viewer():
+        return FileResponse(str(STATIC_DIR / "mobile.html"))
+
     @app.get("/api/health")
     def health():
         return {"status": "ok"}

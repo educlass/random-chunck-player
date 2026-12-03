@@ -80,4 +80,6 @@ Você pode rodar o Random Chunk Player em um Ubuntu Server e assistir pelo celul
    ./run.sh --host 0.0.0.0 --port 8090 --no-browser --cache-dir ~/.cache/random-chunk-player
    ```
 
-5. Acesse no celular, TV ou PC pela rede em `http://<IP-DO-SERVIDOR>:8090` (ou `http://<hostname>.local:8090` com `avahi-daemon`). Use **Servidor** (ou `+ Pasta`/`+ Vídeos`) para selecionar os vídeos, defina o tamanho do bloco e clique em **● Canal 24/7 (Loop)**.
+5. **Acessar pela rede:**
+   - **Painel completo (PC / configurar):** `http://<IP-DO-SERVIDOR>:8090/`
+   - **Viewer Mobile / TV (tela cheia, só assistir):** `http://<IP-DO-SERVIDOR>:8090/mobile` (ou `/tv`)

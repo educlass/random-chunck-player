@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <title>Random Chunk TV</title>
+  <link rel="manifest" href="/static/manifest-mobile.json" />
+  <link rel="stylesheet" href="/static/mobile.css" />
+</head>
+<body>
+  <main id="stage" class="stage">
+    <div class="video-deck">
+      <video class="video-slot active" playsinline preload="auto"></video>
+      <video class="video-slot" playsinline preload="auto"></video>
+      <video class="video-slot" playsinline preload="auto"></video>
+    </div>
+
+    <!-- Overlay (No Live / Tap to Watch) -->
+    <div id="mobileOverlay" class="mobile-overlay">
+      <div class="overlay-card">
+        <div class="overlay-icon">📺</div>
+        <h2 id="overlayTitle">Conectando...</h2>
+        <p id="overlaySubtitle">Verificando transmissão ao vivo no servidor.</p>
+        <button id="btnWatchLive" class="watch-btn hidden">▶ Assistir Ao Vivo</button>
+        <a href="/" class="admin-link">Abrir painel completo</a>
+      </div>
+    </div>
+
+    <!-- Top HUD -->
+    <header class="hud-top">
+      <button id="btnResync" class="live-badge" title="Sincronizar ao vivo">● AO VIVO</button>
+      <span id="hudTitle" class="hud-title">—</span>
+      <span id="hudChunk" class="hud-chunk">0 / 0</span>
+    </header>
+
+    <!-- Bottom HUD -->
+    <footer class="hud-bottom">
+      <div class="progress-track">
+        <div id="progressFill" class="progress-fill"></div>
+      </div>
+      <div class="controls-bar">
+        <span id="timeLabel" class="time-label">00:00 / 00:00</span>
+        <div class="controls-actions">
+          <button id="btnPlay" class="ctrl-btn" title="Play / Pause">▶</button>
+          <button id="btnMute" class="ctrl-btn" title="Mudo">🔊</button>
+          <button id="btnRotate" class="ctrl-btn" title="Rotacionar">↻</button>
+          <button id="btnFs" class="ctrl-btn" title="Tela cheia">⛶</button>
+        </div>
+      </div>
+    </footer>
+  </main>
+
+  <script src="/static/mobile.js"></script>
+</body>
+</html>
